@@ -21,6 +21,8 @@ const noticeRoutes = require("./routes/noticeRoutes");
 const seoRoutes = require("./routes/seoRoutes");
 const visitorRoutes = require("./routes/visitorRoutes");
 const pagePerformanceRoutes = require("./routes/pagePerformanceRoutes");
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./config/swagger");
 
 const app = express();
 
@@ -68,6 +70,11 @@ app.use("/api/notices", noticeRoutes);
 app.use("/api/seo", seoRoutes);
 app.use("/api/visitors", visitorRoutes);
 app.use("/api/performance", pagePerformanceRoutes);
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
 
 // Health Check
 app.get("/", (req, res) => {

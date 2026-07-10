@@ -1,5 +1,5 @@
 const Visitor = require("../models/Visitor");
-
+const geoip = require("geoip-lite");
 /* ===========================================================
    Track Visitor
 =========================================================== */
@@ -10,10 +10,6 @@ exports.trackVisitor = async (req, res) => {
       sessionId,
       page,
       pageTitle,
-      city,
-      state,
-      country,
-      timezone,
       browser,
       browserVersion,
       os,
@@ -29,19 +25,31 @@ exports.trackVisitor = async (req, res) => {
       userAgent,
     } = req.body;
 
-    const ipAddress =
-      req.headers["x-forwarded-for"]?.split(",")[0] ||
-      req.socket.remoteAddress;
+     const ipAddress =
+  req.headers["x-forwarded-for"]?.split(",")[0] ||
+  req.socket.remoteAddress ||
+  req.ip;
+
+   // Lookup location
+    const geo = geoip.lookup(ipAddress);
+
+    console.log("IP:", ipAddress);
+    console.log("Geo:", geo);
 
     await Visitor.create({
       ipAddress,
       sessionId,
       page,
       pageTitle,
-      city,
-      state,
-      country,
-      timezone,
+
+      city: geo?.city || "Unknown",
+      state: geo?.region || "Unknown",
+      country: geo?.country || "Unknown",
+      timezone: geo?.timezone || "Unknown",
+
+      latitude: geo?.ll?.[0] || 0,
+      longitude: geo?.ll?.[1] || 0,
+
       browser,
       browserVersion,
       os,

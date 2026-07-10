@@ -107,7 +107,40 @@ const uploadVideo = multer({
 // ===============================
 // IMAGE API
 // ===============================
+/**
+ * @swagger
+ * tags:
+ *   - name: Upload
+ *     description: Image & Video Upload APIs
+ */
 
+/**
+ * @swagger
+ * /api/upload/image:
+ *   post:
+ *     summary: Upload Image
+ *     tags: [Upload]
+ *     description: Upload an image to the gallery.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - file
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Image uploaded successfully
+ *       400:
+ *         description: No image uploaded
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post("/image", uploadImage.single("file"), (req, res) => {
   try {
     if (!req.file) {
@@ -132,7 +165,33 @@ router.post("/image", uploadImage.single("file"), (req, res) => {
 // ===============================
 // VIDEO API
 // ===============================
-
+/**
+ * @swagger
+ * /api/upload/video:
+ *   post:
+ *     summary: Upload Video
+ *     tags: [Upload]
+ *     description: Upload a video file.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - file
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Video uploaded successfully
+ *       400:
+ *         description: No video uploaded
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post("/video", uploadVideo.single("file"), (req, res) => {
   try {
     if (!req.file) {
