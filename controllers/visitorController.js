@@ -1,5 +1,73 @@
 const Visitor = require("../models/Visitor");
-const geoip = require("geoip-lite");
+const geoip = require("geoip-lite"); // used only as an offline fallback
+
+/* ===========================================================
+   Geolocation Helper
+   Uses ip-api.com (free, no key required, ~better accuracy than
+   the static GeoLite2 database bundled with geoip-lite).
+   Falls back to geoip-lite if the API call fails or is unreachable.
+=========================================================== */
+
+// Simple in-memory cache so repeat visits from the same IP
+// don't re-hit the external API every time.
+const geoCache = new Map();
+const GEO_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+function isPrivateOrLocalIp(ip) {
+  if (!ip) return true;
+  const cleaned = ip.replace("::ffff:", "");
+  return (
+    cleaned === "127.0.0.1" ||
+    cleaned === "::1" ||
+    cleaned.startsWith("10.") ||
+    cleaned.startsWith("192.168.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(cleaned)
+  );
+}
+
+async function getGeoData(ipAddress) {
+  // Local/private/dev IPs can't be geolocated by any external service
+  if (isPrivateOrLocalIp(ipAddress)) {
+    return null;
+  }
+
+  const cached = geoCache.get(ipAddress);
+  if (cached && Date.now() - cached.timestamp < GEO_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000); // 3s timeout
+
+    const response = await fetch(
+      `http://ip-api.com/json/${ipAddress}?fields=status,city,regionName,country,timezone,lat,lon`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timeout);
+
+    const data = await response.json();
+
+    if (data.status === "success") {
+      const result = {
+        city: data.city,
+        region: data.regionName,
+        country: data.country,
+        timezone: data.timezone,
+        ll: [data.lat, data.lon],
+      };
+      geoCache.set(ipAddress, { data: result, timestamp: Date.now() });
+      return result;
+    }
+  } catch (err) {
+    console.log("ip-api lookup failed, falling back to geoip-lite:", err.message);
+  }
+
+  // Fallback: offline database lookup
+  const fallback = geoip.lookup(ipAddress);
+  return fallback || null;
+}
+
 /* ===========================================================
    Track Visitor
 =========================================================== */
@@ -31,7 +99,7 @@ exports.trackVisitor = async (req, res) => {
   req.ip;
 
    // Lookup location
-    const geo = geoip.lookup(ipAddress);
+    const geo = await getGeoData(ipAddress);
 
     console.log("IP:", ipAddress);
     console.log("Geo:", geo);

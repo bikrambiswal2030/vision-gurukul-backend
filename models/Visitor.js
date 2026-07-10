@@ -45,6 +45,16 @@ const visitorSchema = new mongoose.Schema(
       default: "",
     },
 
+    latitude: {
+      type: Number,
+      default: 0,
+    },
+
+    longitude: {
+      type: Number,
+      default: 0,
+    },
+
     // Device Information
     deviceType: {
       type: String,
