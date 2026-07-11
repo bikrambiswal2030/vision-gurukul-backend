@@ -3,7 +3,7 @@ const router = express.Router();
 
 const {
   getDashboardSummary,
-} = require("../controllers/dashboard.controller");
+} = require("../controllers/dashboardController");
 
 router.get("/summary", getDashboardSummary);
 
