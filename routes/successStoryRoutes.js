@@ -21,7 +21,38 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage });
+// Keep this in sync with `client_max_body_size` in your nginx config for
+// the production domain — nginx will reject anything over its own limit
+// before Express ever sees it, so both need to agree. This gives a clean
+// JSON error for anything nginx *does* let through but is still too big.
+const MAX_VIDEO_SIZE_MB = 50;
+
+const upload = multer({
+  storage,
+  limits: { fileSize: MAX_VIDEO_SIZE_MB * 1024 * 1024 },
+});
+
+// Wraps upload.single(...) so multer's error (e.g. LIMIT_FILE_SIZE) is
+// caught here and turned into a normal JSON response instead of an
+// unhandled exception / raw error page.
+function uploadVideo(req, res, next) {
+  upload.single("videoFile")(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({
+          success: false,
+          message: `Video is too large. Maximum allowed size is ${MAX_VIDEO_SIZE_MB}MB.`,
+        });
+      }
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    if (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+    next();
+  });
+}
+
 /**
  * @swagger
  * tags:
@@ -70,11 +101,13 @@ const upload = multer({ storage });
  *         description: Success Story Created Successfully
  *       400:
  *         description: Invalid Request
+ *       413:
+ *         description: Video file too large
  *       500:
  *         description: Internal Server Error
  */
 
-router.post("/", upload.single("videoFile"), createSuccessStory);
+router.post("/", uploadVideo, createSuccessStory);
 
 
 /**
