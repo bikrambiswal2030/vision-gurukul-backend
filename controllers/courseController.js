@@ -1,12 +1,21 @@
 const Course = require("../models/Course");
 
+// Build a clean public URL from the uploaded file, independent of whatever
+// absolute/relative path Multer used internally on disk. This always matches
+// how server.js serves the folder: app.use("/uploads", express.static(...)).
+const buildImageUrl = (req) => {
+  if (!req.file) return undefined;
+  // upload.js routes files with fieldname "image" (or anything not
+  // gallery/video/testimonial) into uploads/courses/
+  return `/uploads/courses/${req.file.filename}`;
+};
+
 // CREATE COURSE
 const createCourse = async (req, res) => {
   try {
-    // multer: req.file may contain uploaded course image
-    if (req.file) {
-      // store relative path (option 2)
-      req.body.image = req.file.path.replace(/^\.\\?\/?/, "");
+    const imageUrl = buildImageUrl(req);
+    if (imageUrl) {
+      req.body.image = imageUrl;
     }
 
     const course = await Course.create(req.body);
@@ -72,8 +81,9 @@ const getCourseById = async (req, res) => {
 // UPDATE COURSE
 const updateCourse = async (req, res) => {
   try {
-    if (req.file) {
-      req.body.image = req.file.path.replace(/^\.\\?\/?/, "");
+    const imageUrl = buildImageUrl(req);
+    if (imageUrl) {
+      req.body.image = imageUrl;
     }
 
     const course = await Course.findByIdAndUpdate(
