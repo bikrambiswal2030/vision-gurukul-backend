@@ -1,6 +1,5 @@
 const Blog = require("../models/Blog");
 
-// Build a clean public URL from the uploaded file, independent of whatever
 // absolute/relative path Multer used internally on disk. This always matches
 // how server.js serves the folder: app.use("/uploads", express.static(...)).
 //
