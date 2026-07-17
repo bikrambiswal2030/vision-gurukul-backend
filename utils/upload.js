@@ -11,6 +11,9 @@ const DESTINATIONS = {
   gallery: path.join(UPLOAD_ROOT, "gallery"),
   video: path.join(UPLOAD_ROOT, "success-stories"),
   testimonial: path.join(UPLOAD_ROOT, "testimonials"),
+  // Blog routes call upload.single("coverImage"); this must match the
+  // "/uploads/blogs/" path that blogController's buildImageUrl() builds.
+  coverImage: path.join(UPLOAD_ROOT, "blogs"),
   default: path.join(UPLOAD_ROOT, "courses"),
 };
 
