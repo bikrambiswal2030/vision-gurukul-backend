@@ -21,6 +21,7 @@ const noticeRoutes = require("./routes/noticeRoutes");
 const seoRoutes = require("./routes/seoRoutes");
 const visitorRoutes = require("./routes/visitorRoutes");
 const pagePerformanceRoutes = require("./routes/pagePerformanceRoutes");
+const blogRoutes = require("./routes/blogRoutes");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 
@@ -70,6 +71,7 @@ app.use("/api/notices", noticeRoutes);
 app.use("/api/seo", seoRoutes);
 app.use("/api/visitors", visitorRoutes);
 app.use("/api/performance", pagePerformanceRoutes);
+app.use("/api/blogs", blogRoutes);
 app.use(
   "/api-docs",
   swaggerUi.serve,
